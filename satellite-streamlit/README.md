@@ -211,14 +211,6 @@ MIT License — see [LICENSE](LICENSE) for details.
 
 ---
 
-## 👩‍💻 Author
-
-**Keerthana**  
-📧 keerthana.v231@gmail.com  
-🔗 [GitHub](https://github.com/Keerthana57-lab)
-
----
-
 <div align="center">
   <sub>Built with ❤️ using IBM watsonx.ai · Streamlit · Flask · Python</sub>
 </div>
