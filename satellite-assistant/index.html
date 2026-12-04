@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Satellite Communication Knowledge Assistant</title>
+
+  <!-- IBM Carbon Design System -->
+  <link rel="stylesheet" href="https://unpkg.com/@carbon/styles/css/styles.css" />
+
+  <!-- Marked.js for Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- DOMPurify for sanitizing markdown output -->
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+
+  <!-- Highlight.js for code syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Animate.css for subtle animations -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+  <!-- Tippy.js (tooltip) + Popper.js -->
+  <script src="https://unpkg.com/@popperjs/core@2/dist/umd/popper.min.js"></script>
+  <script src="https://unpkg.com/tippy.js@6/dist/tippy-bundle.umd.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/dist/tippy.css" />
+
+  <!-- Axios for HTTP requests -->
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+  <!-- Font Awesome icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== STAR FIELD CANVAS ===== -->
+  <canvas id="starfield"></canvas>
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header animate__animated animate__fadeInDown">
+    <div class="header-left">
+      <div class="satellite-icon-wrapper">
+        <i class="fas fa-satellite satellite-spin"></i>
+      </div>
+      <div class="header-titles">
+        <h1 class="app-title">Smart Satellite Communication</h1>
+        <span class="app-subtitle">Knowledge Assistant &nbsp;|&nbsp; Powered by IBM watsonx</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="status-dot" id="statusDot" data-tippy-content="API Status: Connected"></span>
+      <span class="status-label" id="statusLabel">Connected</span>
+      <button class="icon-btn" id="settingsBtn" data-tippy-content="Settings" aria-label="Settings">
+        <i class="fas fa-cog"></i>
+      </button>
+      <button class="icon-btn" id="clearBtn" data-tippy-content="Clear conversation" aria-label="Clear">
+        <i class="fas fa-trash-alt"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== SETTINGS PANEL ===== -->
+  <div class="settings-overlay hidden" id="settingsOverlay">
+    <div class="settings-panel animate__animated animate__fadeInRight">
+      <div class="settings-header">
+        <h2><i class="fas fa-sliders-h"></i> Settings</h2>
+        <button class="icon-btn" id="closeSettings" aria-label="Close settings"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="settings-body">
+        <label class="setting-label">Model Temperature
+          <span class="setting-value" id="tempVal">0.7</span>
+        </label>
+        <input type="range" id="tempSlider" min="0" max="1" step="0.05" value="0.7" class="range-slider" />
+
+        <label class="setting-label">Max Tokens
+          <span class="setting-value" id="tokenVal">800</span>
+        </label>
+        <input type="range" id="tokenSlider" min="100" max="2000" step="50" value="800" class="range-slider" />
+
+        <label class="setting-label">System Prompt</label>
+        <textarea id="systemPrompt" class="system-prompt-input" rows="5">You are an expert in satellite communication systems. You provide detailed, accurate, and helpful information about satellite technology, orbital mechanics, RF communications, signal propagation, ground station operations, protocols (DVB-S2, CCSDS, etc.), frequency bands, encryption, and space mission planning. Always be precise and professional.</textarea>
+
+        <label class="setting-label">Theme</label>
+        <div class="theme-switcher">
+          <button class="theme-btn active" data-theme="dark" id="darkThemeBtn">
+            <i class="fas fa-moon"></i> Dark
+          </button>
+          <button class="theme-btn" data-theme="light" id="lightThemeBtn">
+            <i class="fas fa-sun"></i> Light
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN LAYOUT ===== -->
+  <main class="app-main">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar animate__animated animate__fadeInLeft">
+      <div class="sidebar-section">
+        <h3 class="sidebar-title"><i class="fas fa-bolt"></i> Quick Topics</h3>
+        <div class="chip-list" id="quickTopics">
+          <button class="chip" data-query="Explain LEO, MEO, and GEO satellite orbits">Orbital Types</button>
+          <button class="chip" data-query="What are the main frequency bands used in satellite communication (L, S, C, X, Ku, Ka)?">Frequency Bands</button>
+          <button class="chip" data-query="Explain the DVB-S2 standard in detail">DVB-S2 Standard</button>
+          <button class="chip" data-query="How does CCSDS protocol work in deep space communication?">CCSDS Protocol</button>
+          <button class="chip" data-query="Explain satellite link budget calculation">Link Budget</button>
+          <button class="chip" data-query="What is the role of a ground station in satellite communication?">Ground Stations</button>
+          <button class="chip" data-query="Explain signal propagation and atmospheric effects on satellite signals">Signal Propagation</button>
+          <button class="chip" data-query="What is VSAT and how does it work?">VSAT Technology</button>
+          <button class="chip" data-query="Explain satellite internet constellations like Starlink and OneWeb">Satellite Internet</button>
+          <button class="chip" data-query="How is data encrypted in satellite communication?">Encryption & Security</button>
+          <button class="chip" data-query="Explain Doppler shift in satellite communications">Doppler Effect</button>
+          <button class="chip" data-query="What are MODCOD schemes in satellite communications?">MODCOD Schemes</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3 class="sidebar-title"><i class="fas fa-history"></i> Recent Queries</h3>
+        <ul class="history-list" id="historyList">
+          <li class="history-empty">No history yet</li>
+        </ul>
+      </div>
+
+      <div class="sidebar-section sidebar-info">
+        <h3 class="sidebar-title"><i class="fas fa-info-circle"></i> Model Info</h3>
+        <div class="info-card">
+          <div class="info-row"><span>Model</span><span class="info-val">ibm/granite-13b-chat-v2</span></div>
+          <div class="info-row"><span>Region</span><span class="info-val">us-south</span></div>
+          <div class="info-row"><span>Provider</span><span class="info-val">IBM watsonx.ai</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== CHAT AREA ===== -->
+    <section class="chat-section">
+      <div class="chat-window" id="chatWindow">
+        <!-- Welcome message -->
+        <div class="message assistant-message welcome-msg animate__animated animate__fadeInUp">
+          <div class="msg-avatar"><i class="fas fa-satellite-dish"></i></div>
+          <div class="msg-content">
+            <div class="msg-header">
+              <span class="msg-sender">Satellite Assistant</span>
+              <span class="msg-time" id="welcomeTime"></span>
+            </div>
+            <div class="msg-body">
+              <p>👋 Welcome to the <strong>Smart Satellite Communication Knowledge Assistant</strong>!</p>
+              <p>I'm powered by <strong>IBM watsonx.ai</strong> and specialized in satellite communications technology. I can help you with:</p>
+              <ul>
+                <li>🛰️ Orbital mechanics and satellite design</li>
+                <li>📡 RF communications and frequency planning</li>
+                <li>🌐 Protocols: DVB-S2, CCSDS, TCP/IP over satellite</li>
+                <li>🔐 Security and encryption in space systems</li>
+                <li>📊 Link budget analysis and calculations</li>
+                <li>🚀 Mission planning and ground station operations</li>
+              </ul>
+              <p>Select a topic from the sidebar or type your question below to get started!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== INPUT AREA ===== -->
+      <div class="input-area">
+        <div class="input-wrapper">
+          <textarea
+            id="userInput"
+            class="chat-input"
+            placeholder="Ask anything about satellite communication..."
+            rows="1"
+            maxlength="4000"
+            aria-label="Message input"
+          ></textarea>
+          <div class="input-actions">
+            <span class="char-counter" id="charCounter">0 / 4000</span>
+            <button class="send-btn" id="sendBtn" aria-label="Send message" data-tippy-content="Send (Ctrl+Enter)">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+        <div class="input-footer">
+          <span class="input-hint"><i class="fas fa-keyboard"></i> Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to send</span>
+          <span class="powered-by"><i class="fas fa-atom"></i> IBM watsonx.ai</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== TOAST NOTIFICATION ===== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ===== SCROLL TO BOTTOM BUTTON ===== -->
+  <button class="scroll-btn hidden" id="scrollBtn" data-tippy-content="Scroll to bottom" aria-label="Scroll to bottom">
+    <i class="fas fa-chevron-down"></i>
+  </button>
+
+  <script src="app.js"></script>
+</body>
+</html>

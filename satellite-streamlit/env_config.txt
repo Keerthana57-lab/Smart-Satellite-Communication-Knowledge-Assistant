@@ -1,0 +1,4 @@
+WATSONX_API_KEY=EeJSqTWaKW6DWDYLy3Dtja5O4-3ADXb08vD0_cqEZj8K
+WATSONX_PROJECT_ID=76c9083c-af6a-4340-8c49-7f1e69bba787
+WATSONX_URL=https://us-south.ml.cloud.ibm.com
+MODEL_ID=ibm/granite-13b-chat-v2

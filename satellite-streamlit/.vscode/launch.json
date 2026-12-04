@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flask API",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/flask_api.py",
+      "python": "py",
+      "args": ["-3.12"],
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "FLASK_ENV": "development",
+        "FLASK_DEBUG": "0"
+      }
+    },
+    {
+      "name": "Streamlit App",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "python": "py",
+      "args": [
+        "-3.12", "-m", "streamlit", "run",
+        "${workspaceFolder}/app.py",
+        "--server.port", "8501",
+        "--theme.base", "dark"
+      ],
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}

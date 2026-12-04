@@ -1,0 +1,89 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Install Requirements",
+      "type": "shell",
+      "command": "py",
+      "args": ["-3.12", "-m", "pip", "install", "-r", "requirements.txt"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "build",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "panel": "new",
+        "showReuseMessage": false
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Start Flask API (port 5000)",
+      "type": "shell",
+      "command": "py",
+      "args": ["-3.12", "flask_api.py"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "none",
+      "isBackground": true,
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "panel": "new",
+        "showReuseMessage": false
+      },
+      "problemMatcher": {
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "\\[Satellite\\]",
+          "endsPattern":   "Listening on"
+        }
+      }
+    },
+    {
+      "label": "3. Start Streamlit App (port 8501)",
+      "type": "shell",
+      "command": "py",
+      "args": [
+        "-3.12", "-m", "streamlit", "run", "app.py",
+        "--server.port", "8501",
+        "--server.headless", "false",
+        "--theme.base", "dark"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "none",
+      "isBackground": true,
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "panel": "new",
+        "showReuseMessage": false
+      },
+      "problemMatcher": {
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "You can now view",
+          "endsPattern":   "Local URL"
+        }
+      }
+    },
+    {
+      "label": "🚀 Run Full App (Flask + Streamlit)",
+      "dependsOn": [
+        "2. Start Flask API (port 5000)",
+        "3. Start Streamlit App (port 8501)"
+      ],
+      "dependsOrder": "sequence",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "panel": "shared"
+      }
+    }
+  ]
+}
